@@ -126,6 +126,30 @@ thrown by the handler or by a custom extractor propagates to the framework
 instead of leaking its message in a 403 body. Pass `onError` in the settings
 object to customize the CSRF response.
 
+## Hono
+
+```js
+import { Hono } from 'hono';
+import { createShield } from '@aarivbuildz/csrfshield';
+import { honoCsrf } from '@aarivbuildz/csrfshield/hono';
+
+const shield = createShield({
+  secrets: [process.env.CSRF_SECRET],
+  origin: 'https://app.example.com'
+});
+
+const app = new Hono();
+app.get('/csrf', () => shield.createFetchTokenResponse(shield.issueToken({}, { sessionId: '' })));
+app.use('/api/*', honoCsrf(shield, { sessionId: '' }));
+app.post('/api/transfer', (c) => c.json({ ok: true, verified: c.get('csrfVerified').ok }));
+```
+
+`honoCsrf` passes `c.req.raw` to `shield.withFetch` unchanged. A CSRF failure
+returns the same structured JSON 403 response; otherwise it stores the result as
+`c.get('csrfVerified')` and calls `next()`. Pass a function instead of the
+settings object, for example `(c) => ({ sessionId: c.get('sessionId') })`, to
+resolve settings per request. Hono is not a dependency of this package.
+
 ## Cloudflare Workers
 
 ```js
