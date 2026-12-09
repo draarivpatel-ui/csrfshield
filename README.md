@@ -99,6 +99,18 @@ forged, or expired, and exposes the token on `response.locals.csrfToken`. On
 state changing methods it verifies the request, exposes the result on
 `response.locals.csrfVerified`, and forwards failures to `next(error)`.
 
+The middleware works in Express 4 and Express 5 and needs neither as a
+dependency. It calls `next` exactly once: with a `CsrfShieldError` when the
+CSRF check fails, and with no argument otherwise. It does not catch errors
+from later handlers, so they are never reported as CSRF failures; how they
+reach your error handler depends on the Express version. Express 5 forwards a
+rejected promise from an async handler to the error handler automatically.
+Express 4 does not: wrap async handlers (for example with an async-handler
+helper) or add an explicit `.catch(next)`, or a rejection stays unhandled.
+The cookie is set with `res.appendHeader` when the response has it
+(Node 18.3+, Express 5) and with `res.setHeader` otherwise, keeping any
+`Set-Cookie` already present.
+
 ## Next.js Edge route handler
 
 ```js
