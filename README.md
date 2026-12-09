@@ -99,6 +99,35 @@ forged, or expired, and exposes the token on `response.locals.csrfToken`. On
 state changing methods it verifies the request, exposes the result on
 `response.locals.csrfVerified`, and forwards failures to `next(error)`.
 
+## Koa
+
+```js
+import Koa from 'koa';
+import { createShield } from '@aarivbuildz/csrfshield';
+import { koaCsrf } from '@aarivbuildz/csrfshield/koa';
+
+const shield = createShield({
+  secrets: [process.env.CSRF_SECRET],
+  origin: 'https://app.example.com',
+  getSessionId: (req) => req.ctx.session?.id || ''
+});
+
+const app = new Koa();
+app.use(koaCsrf(shield));
+app.use((ctx) => {
+  ctx.body = { csrfToken: ctx.state.csrfToken, verified: ctx.state.csrfVerified?.ok };
+});
+```
+
+On safe methods `koaCsrf` issues or reuses the token, appends its cookie with
+`ctx.append` (existing `Set-Cookie` values are kept) and exposes it on
+`ctx.state.csrfToken`. On state changing methods it verifies the request, stores
+the result on `ctx.state.csrfVerified`, and turns a CSRF failure into
+`ctx.throw(error.status, ...)` with `error.code` set. Errors from later
+middleware propagate unchanged. `getSessionId(req)` receives `{ method, url,
+headers, body, ctx }`, where `body` is `ctx.request.body` from your body parser.
+Koa is not a dependency of this package.
+
 ## Next.js Edge route handler
 
 ```js

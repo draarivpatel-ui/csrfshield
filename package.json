@@ -24,6 +24,11 @@
       "types": "./types/node.d.ts",
       "import": "./src/node.mjs",
       "require": "./cjs/node.cjs"
+    },
+    "./koa": {
+      "types": "./types/adapters/koa.d.ts",
+      "import": "./src/adapters/koa.mjs",
+      "require": "./cjs/adapters/koa.cjs"
     }
   },
   "files": [
