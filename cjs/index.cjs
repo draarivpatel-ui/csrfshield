@@ -901,32 +901,39 @@ function createShield(options = {}) {
   async function middleware(request, response, next) {
     if (typeof next !== 'function') fail(CODE.INVALID_CONFIG, 'middleware requires a next callback');
     try {
-      const ctx = normalizeRequest(request);
-      if (!isSafeMethod(ctx.method)) {
-        const verified = await verifyRequest(ctx);
-        if (response.locals) response.locals.csrfVerified = verified;
-        return next();
-      }
-      let existing = null;
-      try {
-        existing = parseCookieHeader(ctx.cookieHeader, cookie.name, { rejectDuplicateHeaders: true });
-        if (existing !== null) {
-          // Never hand a token to the page that the server has not signed.
-          // A well formed but forged or expired cookie is replaced instead of
-          // being reflected back, which stops cookie tossing from fixing a
-          // token the attacker already knows.
-          verifyToken(existing, { sessionId: resolveSession(ctx, ctx.raw) });
-        }
-      } catch (_) {
-        existing = null;
-      }
-      const token = existing || issueToken(ctx);
-      if (!existing) appendSetCookie(response, serializeCookie(token));
-      if (response.locals) response.locals.csrfToken = token;
-      return next();
+      await prepare(request, response);
     } catch (error) {
       return next(error);
     }
+    // Called outside the try: an error thrown by a later handler belongs to
+    // that handler and must reach the caller once, not be forwarded to next a
+    // second time as if CSRF had failed.
+    return next();
+  }
+
+  async function prepare(request, response) {
+    const ctx = normalizeRequest(request);
+    if (!isSafeMethod(ctx.method)) {
+      const verified = await verifyRequest(ctx);
+      if (response.locals) response.locals.csrfVerified = verified;
+      return;
+    }
+    let existing = null;
+    try {
+      existing = parseCookieHeader(ctx.cookieHeader, cookie.name, { rejectDuplicateHeaders: true });
+      if (existing !== null) {
+        // Never hand a token to the page that the server has not signed.
+        // A well formed but forged or expired cookie is replaced instead of
+        // being reflected back, which stops cookie tossing from fixing a
+        // token the attacker already knows.
+        verifyToken(existing, { sessionId: resolveSession(ctx, ctx.raw) });
+      }
+    } catch (_) {
+      existing = null;
+    }
+    const token = existing || issueToken(ctx);
+    if (!existing) appendSetCookie(response, serializeCookie(token));
+    if (response.locals) response.locals.csrfToken = token;
   }
 
   function errorResponse(error, settings = {}) {
