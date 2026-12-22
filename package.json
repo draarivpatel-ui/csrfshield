@@ -29,6 +29,11 @@
       "types": "./types/adapters/hono.d.ts",
       "import": "./src/adapters/hono.mjs",
       "require": "./cjs/adapters/hono.cjs"
+    },
+    "./koa": {
+      "types": "./types/adapters/koa.d.ts",
+      "import": "./src/adapters/koa.mjs",
+      "require": "./cjs/adapters/koa.cjs"
     }
   },
   "files": [
