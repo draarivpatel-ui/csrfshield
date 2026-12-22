@@ -9,7 +9,7 @@ dependencies.
 npm test
 ```
 
-All 188 tests must pass before submitting a change.
+All tests must pass before submitting a change.
 
 ## Guidelines
 

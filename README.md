@@ -18,7 +18,7 @@ Deno, and Bun.
 - Exact Origin and Referer matching, never prefix or substring matching.
 - BREACH-safe masked tokens with a fresh random mask per submission.
 - Structured errors with stable machine-readable codes.
-- 188 deterministic tests, verified with `npm test` on Node 18 or newer.
+- A deterministic test suite, verified with `npm test` on Node 18 or newer.
 
 ## Install
 
