@@ -1,5 +1,5 @@
-export * from './index';
-import { CryptoAdapter, ShieldOptions, Shield } from './index';
+export * from './index.js';
+import { CryptoAdapter, ShieldOptions, Shield } from './index.js';
 
 /** Native node:crypto adapter: HMAC-SHA256 and timingSafeEqual from the standard library. */
 export declare const nodeCrypto: CryptoAdapter;

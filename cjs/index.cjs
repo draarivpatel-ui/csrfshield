@@ -903,7 +903,8 @@ function createShield(options = {}) {
     try {
       await prepare(request, response);
     } catch (error) {
-      return next(error);
+      // An app callback may reject with no reason; next(undefined) would let the request through.
+      return next(error || new CsrfShieldError(CODE.INVALID_TOKEN, 'request verification failed'));
     }
     // Called outside the try: an error thrown by a later handler belongs to
     // that handler and must reach the caller once, not be forwarded to next a

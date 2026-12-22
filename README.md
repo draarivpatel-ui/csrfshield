@@ -100,8 +100,9 @@ state changing methods it verifies the request, exposes the result on
 `response.locals.csrfVerified`, and forwards failures to `next(error)`.
 
 The middleware works in Express 4 and Express 5 and needs neither as a
-dependency. It calls `next` exactly once: with a `CsrfShieldError` when the
-CSRF check fails, and with no argument otherwise. It does not catch errors
+dependency. It calls `next` exactly once: with an error when the CSRF
+check fails (a `CsrfShieldError`) or when one of your own callbacks throws, and
+with no argument otherwise. It does not catch errors
 from later handlers, so they are never reported as CSRF failures; how they
 reach your error handler depends on the Express version. Express 5 forwards a
 rejected promise from an async handler to the error handler automatically.
