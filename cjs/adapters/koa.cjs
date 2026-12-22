@@ -34,7 +34,8 @@ function koaCsrf(shield) {
       try {
         locals.csrfVerified = await shield.verifyRequest(request);
       } catch (error) {
-        failure = error;
+        // A callback may reject with no reason; that must still fail closed.
+        failure = error || new CsrfShieldError(CODE.INVALID_TOKEN, 'request verification failed');
       }
     }
     // Duck-typed so ESM and CJS shields are both recognised.

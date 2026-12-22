@@ -1,4 +1,4 @@
-import { Shield, VerifyResult } from '../index';
+import { Shield, VerifyResult } from '../index.js';
 
 /** Minimal structural view of a Koa context; Koa itself is not a dependency. */
 export interface KoaContextLike {

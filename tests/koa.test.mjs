@@ -129,6 +129,15 @@ for (const [label, factory] of [['esm', koaCsrf], ['cjs', cjsKoa.koaCsrf]]) {
     await assert.rejects(factory(shield)(ctx, async () => assert.fail('next must not run')), (error) => error === boom);
   });
 
+  test(label + ' Koa: a verification callback that rejects with no reason still fails closed', async () => {
+    const shield = shieldFor({ origin: () => Promise.reject() });
+    const ctx = contextFor({ method: 'POST', headers: { origin: ORIGIN, 'sec-fetch-site': 'same-origin', 'x-csrf-token': 'x' } });
+    await assert.rejects(
+      factory(shield)(ctx, async () => assert.fail('next must not run')),
+      (error) => error.status === 403 && error.code === 'INVALID_TOKEN'
+    );
+  });
+
   test(label + ' Koa: rejects a missing shield', () => {
     for (const bad of [undefined, null, {}, { middleware: 1 }]) {
       assert.throws(() => factory(bad), (error) => error.code === 'INVALID_CONFIG');

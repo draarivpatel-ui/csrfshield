@@ -1,9 +1,10 @@
-import { Shield, VerifyResult, VerifySettings } from '../index';
+import { Shield, VerifyResult, VerifySettings } from '../index.js';
 
 /** Minimal structural view of a Hono context; Hono itself is not a dependency. */
 export interface HonoContextLike {
   req: { raw: Request };
   set?(key: 'csrfVerified', value: VerifyResult): void;
+  get(key: string): any;
 }
 
 /**
