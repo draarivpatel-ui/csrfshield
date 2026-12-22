@@ -24,6 +24,11 @@
       "types": "./types/node.d.ts",
       "import": "./src/node.mjs",
       "require": "./cjs/node.cjs"
+    },
+    "./hono": {
+      "types": "./types/adapters/hono.d.ts",
+      "import": "./src/adapters/hono.mjs",
+      "require": "./cjs/adapters/hono.cjs"
     }
   },
   "files": [
