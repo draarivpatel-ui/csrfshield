@@ -54,6 +54,15 @@ for (const [label, mod] of [['ESM', esm], ['CJS', cjs]]) {
     assert.equal(forwarded[0].code, mod.CODE.MISSING_COOKIE);
   });
 
+  test(`${label}: an app callback that rejects with no reason still fails closed`, async () => {
+    const shield = mod.createShield({ secrets: [SECRET], crypto: deterministic, origin: () => Promise.reject(), getSessionId: () => 'alice' });
+    const forwarded = [];
+    await shield.middleware({ method: 'POST', headers: { origin: 'https://evil.example' }, body: {}, sessionId: 'alice' }, { locals: {} }, (error) => { forwarded.push(error); });
+    assert.equal(forwarded.length, 1);
+    assert.ok(forwarded[0] instanceof mod.CsrfShieldError);
+    assert.equal(forwarded[0].code, mod.CODE.INVALID_TOKEN);
+  });
+
   for (const [kind, request] of [['safe', () => ({ method: 'GET', headers: {} })], ['verified unsafe', null]]) {
     test(`${label}: an error thrown downstream of a ${kind} request is not re-sent to next as a CSRF error`, async () => {
       const shield = makeShield();
