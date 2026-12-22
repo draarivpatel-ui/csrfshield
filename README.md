@@ -18,7 +18,7 @@ Deno, and Bun.
 - Exact Origin and Referer matching, never prefix or substring matching.
 - BREACH-safe masked tokens with a fresh random mask per submission.
 - Structured errors with stable machine-readable codes.
-- 188 deterministic tests, verified with `npm test` on Node 18 or newer.
+- A deterministic test suite, verified with `npm test` on Node 18 or newer.
 
 ## Install
 
@@ -99,6 +99,48 @@ forged, or expired, and exposes the token on `response.locals.csrfToken`. On
 state changing methods it verifies the request, exposes the result on
 `response.locals.csrfVerified`, and forwards failures to `next(error)`.
 
+The middleware works in Express 4 and Express 5 and needs neither as a
+dependency. It calls `next` exactly once: with an error when the CSRF
+check fails (a `CsrfShieldError`) or when one of your own callbacks throws, and
+with no argument otherwise. It does not catch errors
+from later handlers, so they are never reported as CSRF failures; how they
+reach your error handler depends on the Express version. Express 5 forwards a
+rejected promise from an async handler to the error handler automatically.
+Express 4 does not: wrap async handlers (for example with an async-handler
+helper) or add an explicit `.catch(next)`, or a rejection stays unhandled.
+The cookie is set with `res.appendHeader` when the response has it
+(Node 18.3+, Express 5) and with `res.setHeader` otherwise, keeping any
+`Set-Cookie` already present.
+
+## Koa
+
+```js
+import Koa from 'koa';
+import { createShield } from '@aarivbuildz/csrfshield';
+import { koaCsrf } from '@aarivbuildz/csrfshield/koa';
+
+const shield = createShield({
+  secrets: [process.env.CSRF_SECRET],
+  origin: 'https://app.example.com',
+  getSessionId: (req) => req.ctx.session?.id || ''
+});
+
+const app = new Koa();
+app.use(koaCsrf(shield));
+app.use((ctx) => {
+  ctx.body = { csrfToken: ctx.state.csrfToken, verified: ctx.state.csrfVerified?.ok };
+});
+```
+
+On safe methods `koaCsrf` issues or reuses the token, appends its cookie with
+`ctx.append` (existing `Set-Cookie` values are kept) and exposes it on
+`ctx.state.csrfToken`. On state changing methods it verifies the request, stores
+the result on `ctx.state.csrfVerified`, and turns a CSRF failure into
+`ctx.throw(error.status, ...)` with `error.code` set. Errors from later
+middleware propagate unchanged. `getSessionId(req)` receives `{ method, url,
+headers, body, ctx }`, where `body` is `ctx.request.body` from your body parser.
+Koa is not a dependency of this package.
+
 ## Next.js Edge route handler
 
 ```js
@@ -125,6 +167,30 @@ no-store` when verification fails. Only CSRF failures are converted: an error
 thrown by the handler or by a custom extractor propagates to the framework
 instead of leaking its message in a 403 body. Pass `onError` in the settings
 object to customize the CSRF response.
+
+## Hono
+
+```js
+import { Hono } from 'hono';
+import { createShield } from '@aarivbuildz/csrfshield';
+import { honoCsrf } from '@aarivbuildz/csrfshield/hono';
+
+const shield = createShield({
+  secrets: [process.env.CSRF_SECRET],
+  origin: 'https://app.example.com'
+});
+
+const app = new Hono();
+app.get('/csrf', () => shield.createFetchTokenResponse(shield.issueToken({}, { sessionId: '' })));
+app.use('/api/*', honoCsrf(shield, { sessionId: '' }));
+app.post('/api/transfer', (c) => c.json({ ok: true, verified: c.get('csrfVerified').ok }));
+```
+
+`honoCsrf` passes `c.req.raw` to `shield.withFetch` unchanged. A CSRF failure
+returns the same structured JSON 403 response; otherwise it stores the result as
+`c.get('csrfVerified')` and calls `next()`. Pass a function instead of the
+settings object, for example `(c) => ({ sessionId: c.get('sessionId') })`, to
+resolve settings per request. Hono is not a dependency of this package.
 
 ## Cloudflare Workers
 
