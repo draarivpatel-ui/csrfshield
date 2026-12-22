@@ -879,8 +879,10 @@ export function createShield(options = {}) {
     try {
       await prepare(request, response);
     } catch (error) {
-      // An app callback may reject with no reason; next(undefined) would let the request through.
-      return next(error || new CsrfShieldError(CODE.INVALID_TOKEN, 'request verification failed'));
+      // An app callback may reject with anything. Express carries on with the request for
+      // next(undefined), next('route') and next('router'), so those become a real error.
+      const carriesOn = !error || error === 'route' || error === 'router';
+      return next(carriesOn ? new CsrfShieldError(CODE.INVALID_TOKEN, 'request verification failed') : error);
     }
     // Called outside the try: an error thrown by a later handler belongs to
     // that handler and must reach the caller once, not be forwarded to next a
