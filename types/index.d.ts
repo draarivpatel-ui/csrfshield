@@ -25,7 +25,7 @@ export declare class CsrfShieldError extends Error {
   toJSON(): { name: string; code: CsrfErrorCode; message: string; status: number };
 }
 
-/** A crypto adapter. Use nodeCrypto from csrfshield/node for native HMAC. */
+/** A crypto adapter. Use nodeCrypto from @aarivbuildz/csrfshield/node for native HMAC. */
 export interface CryptoAdapter {
   readonly name?: string;
   randomBytes(length: number): Uint8Array;

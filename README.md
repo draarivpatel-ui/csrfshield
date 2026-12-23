@@ -16,7 +16,7 @@ Deno, and Bun.
 - Exact Origin and Referer matching, never prefix or substring matching.
 - BREACH-safe masked tokens with a fresh random mask per submission.
 - Structured errors with stable machine-readable codes.
-- 188 deterministic tests, verified with `npm test` on Node 18 or newer.
+- A deterministic test suite, verified with `npm test` on Node 18 or newer.
 
 ## Install
 
@@ -46,7 +46,7 @@ For the fastest native HMAC path in Node, import the optional adapter. The
 portable crypto core remains dependency-free.
 
 ```js
-import { createShield, nodeCrypto } from 'csrfshield/node';
+import { createShield, nodeCrypto } from '@aarivbuildz/csrfshield/node';
 
 const shield = createShield({
   secrets: ['replace-with-at-least-32-random-bytes'],
@@ -59,14 +59,14 @@ CommonJS is supported through the same package name:
 
 ```js
 const { createShield } = require('@aarivbuildz/csrfshield');
-const { nodeCrypto } = require('csrfshield/node');
+const { nodeCrypto } = require('@aarivbuildz/csrfshield/node');
 ```
 
 ## Express middleware
 
 ```js
 import express from 'express';
-import { createShield, nodeCrypto } from 'csrfshield/node';
+import { createShield, nodeCrypto } from '@aarivbuildz/csrfshield/node';
 
 const shield = createShield({
   secrets: [process.env.CSRF_SECRET],
@@ -88,7 +88,7 @@ app.post('/transfer', (request, response) => {
 });
 ```
 
-Import the Node adapter with `import { nodeCrypto } from 'csrfshield/node'` and
+Import the Node adapter with `import { nodeCrypto } from '@aarivbuildz/csrfshield/node'` and
 pass it as `crypto: nodeCrypto` in the configuration above.
 
 On safe methods (`GET`, `HEAD`, and `OPTIONS`) the middleware verifies any
@@ -177,7 +177,7 @@ encoded forms, and `FormData`, without consuming the original request stream.
 | `clockSkewMs` | `30000` | Accepted expiry skew, must be smaller than the TTL. |
 | `mask` | `false` | Require BREACH-safe `m1.<mask>.<payload>` tokens. |
 | `extractToken` | none | Custom sync or async token extractor. |
-| `crypto` | Web Crypto | Crypto adapter; `nodeCrypto` is available from `csrfshield/node`. |
+| `crypto` | Web Crypto | Crypto adapter; `nodeCrypto` is available from `@aarivbuildz/csrfshield/node`. |
 
 Safe methods skip all checks. Every other method must pass Fetch Metadata,
 Origin or Referer validation, cookie verification, and submitted token
@@ -188,9 +188,9 @@ verification in that order.
 `csurf` is archived and no longer receives security fixes. It also requires
 session middleware to store a secret server side. `csrfshield` is stateless.
 
-1. Replace `import csurf from 'csurf'` with `import { createShield } from 'csrfshield/node'`.
+1. Replace `import csurf from 'csurf'` with `import { createShield } from '@aarivbuildz/csrfshield/node'`.
 2. Replace `app.use(csurf({ cookie: true }))` with `app.use(shield.middleware)`.
-3. Replace `req.csrfToken()` with `res.locals.csrfToken` (or call `shield.issueToken(req)`).
+3. Replace `req.csrfToken()` with `res.locals.csrfToken`. Do not call `shield.issueToken()` for this, because its token does not match the cookie the middleware set.
 4. Configure `origin` with your exact application origin. Do not rely on the browser to send a predictable Origin header.
 5. Set a 32+ byte `CSRF_SECRET` environment variable. If you already have a csurf session secret, generate a fresh independent secret instead.
 6. Remove the csurf session dependency if it was only used for CSRF storage.
