@@ -245,7 +245,7 @@ session middleware to store a secret server side. `csrfshield` is stateless.
 
 1. Replace `import csurf from 'csurf'` with `import { createShield } from 'csrfshield/node'`.
 2. Replace `app.use(csurf({ cookie: true }))` with `app.use(shield.middleware)`.
-3. Replace `req.csrfToken()` with `res.locals.csrfToken` (or call `shield.issueToken(req)`).
+3. Replace `req.csrfToken()` with `res.locals.csrfToken`. Do not call `shield.issueToken()` for this, because its token does not match the cookie the middleware set.
 4. Configure `origin` with your exact application origin. Do not rely on the browser to send a predictable Origin header.
 5. Set a 32+ byte `CSRF_SECRET` environment variable. If you already have a csurf session secret, generate a fresh independent secret instead.
 6. Remove the csurf session dependency if it was only used for CSRF storage.
