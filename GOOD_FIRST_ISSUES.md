@@ -5,8 +5,8 @@ reuse `createShield` rather than reimplementing CSRF logic, should preserve
 the core verification order, and should include deterministic tests.
 
 1. Fastify plugin. Register `shield.middleware` through `onRequest`, expose the token on `reply.locals`, and document cookie parser requirements.
-2. Hono middleware. Wrap `shield.withFetch` for Hono's `Context` and pass the underlying `Request` through unchanged.
-3. Koa middleware. Adapt `async (ctx, next)` to the Node middleware shape and map failures to Koa's `ctx.throw`.
+2. (Done) Hono middleware. Wrap `shield.withFetch` for Hono's `Context` and pass the underlying `Request` through unchanged.
+3. (Done) Koa middleware. Adapt `async (ctx, next)` to the Node middleware shape and map failures to Koa's `ctx.throw`.
 4. Remix loader and action helpers. Issue tokens in loaders and verify actions with `shield.protectFetch`.
 5. SvelteKit hooks. Add a `handle` hook that verifies unsafe methods and exposes tokens through `event.locals`.
 6. Astro middleware. Implement an Astro middleware that verifies form actions and forwards tokens to pages.
@@ -18,7 +18,7 @@ the core verification order, and should include deterministic tests.
 12. tRPC procedure middleware. Verify mutations only and attach the verified result to the tRPC context.
 13. GraphQL mutation guard. Verify requests that contain a mutation operation while allowing queries and introspection.
 14. Bun.serve wrapper. Provide a helper that wraps Bun's `fetch` handler with `shield.withFetch`.
-15. Express 5 async error propagation. Test `appendHeader` and rejected promises end to end, then document any differences from Express 4.
+15. (Done) Express 5 async error propagation. Test `appendHeader` and rejected promises end to end, then document any differences from Express 4.
 
 Suggested acceptance criteria for every adapter:
 
