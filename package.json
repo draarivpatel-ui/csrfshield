@@ -16,24 +16,52 @@
   "types": "./types/index.d.ts",
   "exports": {
     ".": {
+      "import": {
+        "types": "./types/index.d.ts",
+        "default": "./src/index.mjs"
+      },
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./cjs/index.cjs"
+      },
       "types": "./types/index.d.ts",
-      "import": "./src/index.mjs",
-      "require": "./cjs/index.cjs"
+      "default": "./src/index.mjs"
     },
     "./node": {
+      "import": {
+        "types": "./types/node.d.ts",
+        "default": "./src/node.mjs"
+      },
+      "require": {
+        "types": "./types/node.d.cts",
+        "default": "./cjs/node.cjs"
+      },
       "types": "./types/node.d.ts",
-      "import": "./src/node.mjs",
-      "require": "./cjs/node.cjs"
+      "default": "./src/node.mjs"
     },
     "./hono": {
+      "import": {
+        "types": "./types/adapters/hono.d.ts",
+        "default": "./src/adapters/hono.mjs"
+      },
+      "require": {
+        "types": "./types/adapters/hono.d.cts",
+        "default": "./cjs/adapters/hono.cjs"
+      },
       "types": "./types/adapters/hono.d.ts",
-      "import": "./src/adapters/hono.mjs",
-      "require": "./cjs/adapters/hono.cjs"
+      "default": "./src/adapters/hono.mjs"
     },
     "./koa": {
+      "import": {
+        "types": "./types/adapters/koa.d.ts",
+        "default": "./src/adapters/koa.mjs"
+      },
+      "require": {
+        "types": "./types/adapters/koa.d.cts",
+        "default": "./cjs/adapters/koa.cjs"
+      },
       "types": "./types/adapters/koa.d.ts",
-      "import": "./src/adapters/koa.mjs",
-      "require": "./cjs/adapters/koa.cjs"
+      "default": "./src/adapters/koa.mjs"
     }
   },
   "files": [
