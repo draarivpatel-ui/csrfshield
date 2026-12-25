@@ -1,11 +1,10 @@
 export * from './index.js';
-import { CryptoAdapter, ShieldOptions, Shield } from './index.js';
+import core, { CryptoAdapter } from './index.js';
 
 /** Native node:crypto adapter: HMAC-SHA256 and timingSafeEqual from the standard library. */
 export declare const nodeCrypto: CryptoAdapter;
 
-declare const nodeEntry: {
+declare const nodeEntry: Omit<typeof core, 'nodeCrypto'> & {
   readonly nodeCrypto: CryptoAdapter;
-  readonly createShield: (options: ShieldOptions) => Shield;
 };
 export default nodeEntry;
