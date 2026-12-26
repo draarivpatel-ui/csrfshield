@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
-import { esm, SECRET } from './helpers.mjs';
+import { esm } from './helpers.mjs';
 
 const { sha256, hmacSha256, base64urlEncode, base64urlDecodeStrict, constantTimeDiff, timingSafeEqual, CODE, CsrfShieldError } = esm;
 

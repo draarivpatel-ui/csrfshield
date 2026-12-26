@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { esm, cjs, nodeEsm, cjsNode, nativeCrypto, fixedCrypto, SECRET, ORIGIN } from './helpers.mjs';
+import { esm, cjs, nodeEsm, cjsNode, fixedCrypto, SECRET, ORIGIN } from './helpers.mjs';
 
 const deterministic = fixedCrypto();
 

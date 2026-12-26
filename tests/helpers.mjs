@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -38,7 +38,7 @@ export const SECRET = 'a'.repeat(32);
 export const SECRET2 = 'b'.repeat(32);
 export const ORIGIN = 'https://app.example.com';
 
-export function baseOptions(overrides = {}) {
+function baseOptions(overrides = {}) {
   return Object.assign({
     secrets: [SECRET],
     origin: ORIGIN,
@@ -49,20 +49,6 @@ export function baseOptions(overrides = {}) {
 
 export function makeShield(overrides = {}) {
   return esm.createShield(baseOptions(overrides));
-}
-
-export function postRequest(tokenValue, options = {}) {
-  const headers = Object.assign({}, options.headers || {});
-  if (options.cookie !== undefined) headers.cookie = options.cookie;
-  const req = {
-    method: options.method || 'POST',
-    url: options.url || ORIGIN + '/transfer',
-    headers,
-    sessionId: options.sessionId || 'session-1',
-    body: options.body || { _csrf: tokenValue }
-  };
-  if (options.duplicateCookieHeader) req.cookie = options.duplicateCookieHeader;
-  return req;
 }
 
 export function expectCode(test, fn, code, label) {
@@ -97,4 +83,4 @@ export async function expectCodeAsync(test, fn, code, label) {
   }
 }
 
-export { esm, nodeEsm, cjs, cjsNode, createHash, randomBytes };
+export { esm, nodeEsm, cjs, cjsNode };
