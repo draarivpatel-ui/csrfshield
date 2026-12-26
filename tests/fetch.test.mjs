@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { esm, cjs, nativeCrypto, fixedCrypto, SECRET, ORIGIN, expectCodeAsync } from './helpers.mjs';
+import { esm, cjs, fixedCrypto, SECRET, ORIGIN, expectCodeAsync } from './helpers.mjs';
 
 const deterministic = fixedCrypto();
 const { CODE } = esm;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { esm, cjs, makeShield, fixedCrypto, nativeCrypto, SECRET, SECRET2, ORIGIN, expectCode } from './helpers.mjs';
+import { esm, cjs, makeShield, fixedCrypto, nativeCrypto, SECRET, SECRET2, expectCode } from './helpers.mjs';
 
 const { CODE, parseToken, maskToken, unmaskToken, isMaskedToken, webCrypto } = esm;
 
