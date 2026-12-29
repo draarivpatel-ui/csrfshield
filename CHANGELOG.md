@@ -13,12 +13,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - The Express adapter calls `next` exactly once and keeps downstream errors out of the CSRF path (Slayerp1).
 - Fail closed when a callback rejects with an empty reason, no reason, or an Express routing word.
-- Cookie path, maxAge validation, and clearCookie domain parity hardened.
+- `clearCookie` names the `domain` of the cookie. Without it the browser kept a cookie that was set with a domain.
+- A cookie `path` without a leading slash and a `maxAge` that is not a number, such as `null`, are refused with `INVALID_CONFIG`. 1.0.2 used `/` and ignored `null`.
 - CommonJS type declarations now resolve for core, Node, Hono and Koa subpaths.
 
 ## 1.0.2 - 2026-12-23
 
-Published from a side commit; see the commit history for details.
+See the [release](https://github.com/draarivpatel-ui/csrfshield/releases/tag/v1.0.2).
 
 ## 1.0.1 - 2026-11-28
 
