@@ -1,6 +1,6 @@
 {
   "name": "@aarivbuildz/csrfshield",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Zero-dependency signed double-submit CSRF protection with fetch metadata defense for Node.js and Web Fetch runtimes",
   "repository": {
     "type": "git",
@@ -70,6 +70,7 @@
     "types",
     "README.md",
     "SECURITY.md",
+    "CHANGELOG.md",
     "CONTRIBUTING.md",
     "GOOD_FIRST_ISSUES.md",
     "LICENSE"

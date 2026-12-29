@@ -26,8 +26,6 @@ Deno, and Bun.
 npm install @aarivbuildz/csrfshield
 ```
 
-Version 1.0.2 on npm does not export the `./koa` and `./hono` subpaths. They are available only from a source checkout until a newer release is published.
-
 ## Quick start
 
 The same shield instance works with Node request objects and with Fetch
