@@ -3,7 +3,6 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { once } from 'node:events';
 
 const archive = process.argv[2] ? path.resolve(process.argv[2]) : null;
 if (!archive) {
@@ -42,13 +41,16 @@ function write(file, content) {
 async function stop(server) {
   if (server.exitCode !== null) return;
   server.kill('SIGTERM');
-  const done = await Promise.race([
-    once(server, 'exit').then(() => true),
-    new Promise((resolve) => setTimeout(() => resolve(false), 2500))
-  ]);
-  if (!done && server.exitCode === null) {
+  let deadline = Date.now() + 2500;
+  while (server.exitCode === null && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  if (server.exitCode === null) {
     server.kill('SIGKILL');
-    await once(server, 'exit').catch(() => {});
+    deadline = Date.now() + 2500;
+    while (server.exitCode === null && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
   }
 }
 
@@ -76,7 +78,7 @@ async function checkBuiltServer(label) {
   });
   try {
     const response = await requestWhenReady(server, port, '/api/csrf');
-        if (response.status !== 200) throw new Error('edge route returned ' + response.status);
+    if (response.status !== 200) throw new Error('edge route returned ' + response.status);
     const body = await response.json();
     if (typeof body.csrfToken !== 'string' || !body.csrfToken.startsWith('v1.')) throw new Error('edge route did not return a csrfshield token');
     if (!response.headers.get('set-cookie')) throw new Error('edge route did not set the csrf cookie');
@@ -91,7 +93,7 @@ try {
   write(path.join(app, 'next.config.mjs'), 'export default {};\n');
   write(path.join(app, 'app', 'layout.jsx'), 'export default function RootLayout({ children }) { return <html><body>{children}</body></html>; }\n');
   write(path.join(app, 'app', 'page.jsx'), 'export default function Page() { return <main>ok</main>; }\n');
-    const route = "import { createShield } from '@aarivbuildz/csrfshield';\n\nconst shield = createShield({\n  secrets: [process.env.CSRF_SECRET],\n  origin: 'https://app.example.com'\n});\n\nexport const runtime = 'edge';\n\nexport async function GET(request) {\n  const token = shield.issueToken({}, { sessionId: '' });\n  return shield.createFetchTokenResponse(token);\n}\n\nexport const POST = shield.withFetch(\n  async () => new Response('ok', { status: 200 }),\n  { sessionId: '' }\n);\n";
+  const route = "import { createShield } from '@aarivbuildz/csrfshield';\n\nconst shield = createShield({\n  secrets: [process.env.CSRF_SECRET],\n  origin: 'https://app.example.com'\n});\n\nexport const runtime = 'edge';\n\nexport async function GET(request) {\n  const token = shield.issueToken({}, { sessionId: '' });\n  return shield.createFetchTokenResponse(token);\n}\n\nexport const POST = shield.withFetch(\n  async () => new Response('ok', { status: 200 }),\n  { sessionId: '' }\n);\n";
   write(path.join(app, 'app', 'api', 'csrf', 'route.js'), route);
 
   const install = spawnSync('npm', ['install', '--no-audit', '--no-fund', '--silent', 'next@15', 'react@19', 'react-dom@19', archive], {
