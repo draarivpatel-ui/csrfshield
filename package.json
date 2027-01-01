@@ -86,6 +86,9 @@
       "require": "./cjs/node-crypto.cjs"
     }
   },
+  "browser": {
+    "./cjs/node-crypto.cjs": "./cjs/no-node-crypto.cjs"
+  },
   "files": [
     "src",
     "cjs",

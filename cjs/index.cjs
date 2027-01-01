@@ -272,7 +272,9 @@ function timingSafeEqual(a, b) {
 
 let runtimeCrypto = globalThis.crypto;
 if ((!runtimeCrypto || typeof runtimeCrypto.getRandomValues !== 'function') && typeof process !== 'undefined' && process.versions && process.versions.node) {
-  runtimeCrypto = require('#node-crypto').webcrypto;
+  let helper;
+  try { helper = require('#node-crypto'); } catch { helper = require('./node-crypto.cjs'); }
+  runtimeCrypto = helper.webcrypto;
 }
 
 /** Default crypto adapter: Web Crypto randomness plus portable HMAC. */
