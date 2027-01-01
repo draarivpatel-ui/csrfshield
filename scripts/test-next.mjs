@@ -96,7 +96,7 @@ try {
   const route = "import { createShield } from '@aarivbuildz/csrfshield';\n\nconst shield = createShield({\n  secrets: [process.env.CSRF_SECRET],\n  origin: 'https://app.example.com'\n});\n\nexport const runtime = 'edge';\n\nexport async function GET(request) {\n  const token = shield.issueToken({}, { sessionId: '' });\n  return shield.createFetchTokenResponse(token);\n}\n\nexport const POST = shield.withFetch(\n  async () => new Response('ok', { status: 200 }),\n  { sessionId: '' }\n);\n";
   write(path.join(app, 'app', 'api', 'csrf', 'route.js'), route);
 
-  const install = spawnSync('npm', ['install', '--no-audit', '--no-fund', '--silent', 'next@15', 'react@19', 'react-dom@19', archive], {
+  const install = spawnSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--silent', 'next@15.5.31', 'react@19.3.1', 'react-dom@19.3.1', archive], {
     cwd: app,
     env,
     encoding: 'utf8',

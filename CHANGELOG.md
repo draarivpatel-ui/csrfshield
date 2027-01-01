@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## 1.1.0 - 2026-12-30
+## 1.1.0
 
 ### Added
 
@@ -11,7 +11,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- The Web Crypto path no longer exposes a statically resolvable `node:crypto` import to Edge bundlers. Node.js 18 still falls back to Node Web Crypto when `globalThis.crypto` is absent, and a runtime with no secure random source still fails clearly.
+- The Node.js 18 Web Crypto fallback is selected through package runtime conditions, so bundled Node entries keep the fallback while Edge entries use Web Crypto and never receive a Node-only helper. A runtime with no secure random source still fails clearly.
 - The Next.js route example explicitly selects the Edge runtime it documents.
 - The Express adapter calls `next` exactly once and keeps downstream errors out of the CSRF path (Slayerp1).
 - Fail closed when a callback rejects with an empty reason, no reason, or an Express routing word.
@@ -23,6 +23,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 See the [release](https://github.com/draarivpatel-ui/csrfshield/releases/tag/v1.0.2).
 
-## 1.0.1 - 2026-11-28
+## 1.0.1 - 2026-11-26
 
-First stable release.
+See the [release](https://github.com/draarivpatel-ui/csrfshield/releases/tag/v1.0.1).
+
+## 1.0.0 - 2026-11-26
+
+First release.

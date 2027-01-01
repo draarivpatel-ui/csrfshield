@@ -268,8 +268,7 @@ export function timingSafeEqual(a, b) {
 
 let runtimeCrypto = globalThis.crypto;
 if ((!runtimeCrypto || typeof runtimeCrypto.getRandomValues !== 'function') && typeof process !== 'undefined' && process.versions && process.versions.node) {
-  const nodeCryptoSpecifier = ['node', 'crypto'].join(':');
-  runtimeCrypto = (await import(nodeCryptoSpecifier)).webcrypto;
+  runtimeCrypto = (await import(/* webpackMode: "eager" */ '#node-crypto')).webcrypto;
 }
 
 /** Default crypto adapter: Web Crypto randomness plus portable HMAC. */

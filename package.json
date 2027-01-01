@@ -64,6 +64,28 @@
       "default": "./src/adapters/koa.mjs"
     }
   },
+  "imports": {
+    "#node-crypto": {
+      "edge-light": {
+        "import": "./src/no-node-crypto.mjs",
+        "require": "./cjs/no-node-crypto.cjs"
+      },
+      "workerd": {
+        "import": "./src/no-node-crypto.mjs",
+        "require": "./cjs/no-node-crypto.cjs"
+      },
+      "worker": {
+        "import": "./src/no-node-crypto.mjs",
+        "require": "./cjs/no-node-crypto.cjs"
+      },
+      "browser": {
+        "import": "./src/no-node-crypto.mjs",
+        "require": "./cjs/no-node-crypto.cjs"
+      },
+      "import": "./src/node-crypto.mjs",
+      "require": "./cjs/node-crypto.cjs"
+    }
+  },
   "files": [
     "src",
     "cjs",
