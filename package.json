@@ -1,6 +1,6 @@
 {
   "name": "@aarivbuildz/csrfshield",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Zero-dependency signed double-submit CSRF protection with fetch metadata defense for Node.js and Web Fetch runtimes",
   "repository": {
     "type": "git",
@@ -64,12 +64,38 @@
       "default": "./src/adapters/koa.mjs"
     }
   },
+  "imports": {
+    "#node-crypto": {
+      "edge-light": {
+        "import": "./src/no-node-crypto.mjs",
+        "require": "./cjs/no-node-crypto.cjs"
+      },
+      "workerd": {
+        "import": "./src/no-node-crypto.mjs",
+        "require": "./cjs/no-node-crypto.cjs"
+      },
+      "worker": {
+        "import": "./src/no-node-crypto.mjs",
+        "require": "./cjs/no-node-crypto.cjs"
+      },
+      "browser": {
+        "import": "./src/no-node-crypto.mjs",
+        "require": "./cjs/no-node-crypto.cjs"
+      },
+      "import": "./src/node-crypto.mjs",
+      "require": "./cjs/node-crypto.cjs"
+    }
+  },
+  "browser": {
+    "./cjs/node-crypto.cjs": "./cjs/no-node-crypto.cjs"
+  },
   "files": [
     "src",
     "cjs",
     "types",
     "README.md",
     "SECURITY.md",
+    "CHANGELOG.md",
     "CONTRIBUTING.md",
     "GOOD_FIRST_ISSUES.md",
     "LICENSE"

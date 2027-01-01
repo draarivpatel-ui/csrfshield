@@ -26,8 +26,6 @@ Deno, and Bun.
 npm install @aarivbuildz/csrfshield
 ```
 
-Version 1.0.2 on npm does not export the `./koa` and `./hono` subpaths. They are available only from a source checkout until a newer release is published.
-
 ## Quick start
 
 The same shield instance works with Node request objects and with Fetch
@@ -153,16 +151,22 @@ const shield = createShield({
   origin: 'https://app.example.com'
 });
 
+export const runtime = 'edge';
+
 export async function GET(request) {
+  // Use the requester's real session id here; an empty one does not tie the token to a user.
   const token = shield.issueToken({}, { sessionId: '' });
   return shield.createFetchTokenResponse(token);
 }
 
 export const POST = shield.withFetch(
   async () => new Response('ok', { status: 200 }),
+  // Verify against the same real session id.
   { sessionId: '' }
 );
 ```
+
+`CSRF_SECRET` must be present while `next build` collects route data, as well as when the deployed route runs.
 
 `withFetch` returns a structured JSON 403 response with `Cache-Control:
 no-store` when verification fails. Only CSRF failures are converted: an error
@@ -183,6 +187,7 @@ const shield = createShield({
 });
 
 const app = new Hono();
+// Use the requester's real session id in both places; an empty one does not tie the token to a user.
 app.get('/csrf', () => shield.createFetchTokenResponse(shield.issueToken({}, { sessionId: '' })));
 app.use('/api/*', honoCsrf(shield, { sessionId: '' }));
 app.post('/api/transfer', (c) => c.json({ ok: true, verified: c.get('csrfVerified').ok }));
@@ -199,18 +204,18 @@ resolve settings per request. Hono is not a dependency of this package.
 ```js
 import { createShield } from '@aarivbuildz/csrfshield';
 
-const shield = createShield({
-  secrets: [env.CSRF_SECRET],
-  origin: 'https://app.example.com'
-});
-
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
+    const shield = createShield({
+      secrets: [env.CSRF_SECRET],
+      origin: 'https://app.example.com'
+    });
     if (request.method === 'GET') {
+      // Use the requester's real session id here; an empty one does not tie the token to a user.
       const token = shield.issueToken({}, { sessionId: '' });
       return shield.createFetchTokenResponse(token);
     }
-    return shield.withFetch(() => new Response('ok'))(request);
+    return shield.withFetch(() => new Response('ok'), { sessionId: '' })(request);
   }
 };
 ```
