@@ -28,6 +28,11 @@ jobs:
         run: node -e "const p=require('./package.json'); if (Object.keys(p.dependencies || {}).length) process.exit(1)"
       - name: Run tests
         run: npm test
+      - name: Verify the Next.js Edge integration
+        if: matrix.node-version == 22
+        run: |
+          archive=$(npm pack --pack-destination /tmp --silent)
+          node scripts/test-next.mjs "/tmp/$archive"
       - name: Run fast-check property fuzz tests
         run: npm run test:fuzz
       - name: Verify generated CommonJS build

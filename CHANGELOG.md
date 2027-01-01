@@ -11,6 +11,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The Web Crypto path no longer exposes a statically resolvable `node:crypto` import to Edge bundlers. Node.js 18 still falls back to Node Web Crypto when `globalThis.crypto` is absent, and a runtime with no secure random source still fails clearly.
+- The Next.js route example explicitly selects the Edge runtime it documents.
 - The Express adapter calls `next` exactly once and keeps downstream errors out of the CSRF path (Slayerp1).
 - Fail closed when a callback rejects with an empty reason, no reason, or an Express routing word.
 - `clearCookie` names the `domain` of the cookie. Without it the browser kept a cookie that was set with a domain.

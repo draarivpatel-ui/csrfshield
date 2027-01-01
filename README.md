@@ -151,6 +151,8 @@ const shield = createShield({
   origin: 'https://app.example.com'
 });
 
+export const runtime = 'edge';
+
 export async function GET(request) {
   const token = shield.issueToken({}, { sessionId: '' });
   return shield.createFetchTokenResponse(token);
